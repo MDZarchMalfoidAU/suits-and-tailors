@@ -22,7 +22,15 @@ const main=document.querySelector('main');
 let data;try{const response=await fetch('catalogue.json',{cache:'no-cache'});if(!response.ok)throw Error('HTTP '+response.status);data=await response.json();if(!Array.isArray(data.books)||!Array.isArray(data.chapters)||!Array.isArray(data.gallery))throw Error('Invalid catalogue');}catch(error){main.textContent='The catalogue could not be loaded. Please refresh or try again later.';console.error(error);return;}
 const {books,chapters,gallery}=data;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safePath=s=>typeof s==='string'&&/^(?:comics|assets|gallery)\/[\w./%-]+$/i.test(s)&&!s.split('/').includes('..')?s:'';
+const safePath=s=>{
+  if(typeof s!=='string')return '';
+  if(s.startsWith('gallery/')){
+    const parts=s.split('/');
+    if(parts.length!==4||!['characters','creatures'].includes(parts[1])||!/^[0-9]+-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(parts[2])||!/[^/]+\.(?:png|jpe?g|webp|avif|gif)$/i.test(parts[3])||parts[3].startsWith('.')||/[\x00-\x1f\x7f\\]/.test(parts[3]))return '';
+    return parts.map(encodeURIComponent).join('/');
+  }
+  return /^(?:comics|assets)\/[\w./%-]+$/i.test(s)&&!s.split('/').includes('..')?s:'';
+};
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('malfoid:'+k))??d}catch{return d}};
 const write=(k,v)=>{try{localStorage.setItem('malfoid:'+k,JSON.stringify(v))}catch{}};
 const book=n=>books.find(b=>b.number===n);const available=c=>c.pages.length>0;

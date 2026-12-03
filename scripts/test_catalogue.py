@@ -54,8 +54,8 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(generate(self.root)["gallery"][0]["pages"]), 1)
 
     def test_duplicate_page(self):
-        self.add("gallery/characters/01-harry-potter/001.png")
-        self.add("gallery/characters/01-harry-potter/1.jpg")
+        self.add("comics/book-04/09-tempting-fate/001.png")
+        self.add("comics/book-04/09-tempting-fate/1.jpg")
         with self.assertRaisesRegex(ValueError, "duplicate page"):
             generate(self.root)
 
@@ -69,6 +69,18 @@ class Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Empty image"):
             generate(self.root)
         p.unlink()
-        self.add("gallery/creatures/04-basilisk/001.txt")
+        self.add("comics/book-04/09-tempting-fate/not-numbered.png")
         with self.assertRaisesRegex(ValueError, "numbered"):
             generate(self.root)
+
+    def test_original_gallery_filenames(self):
+        prefix = "gallery/characters/01-harry-potter/"
+        names = ["Design 10.png", "Design 2.JPG", "Harry Potter (référence #1 & 100%).webp", "Design 2.png"]
+        for name in names:
+            self.add(prefix + name)
+        self.add(prefix + "notes.txt")
+        self.add("gallery/creatures/04-basilisk/Basilisk design final.jpeg")
+        data = generate(self.root)
+        self.assertEqual([Path(p).name for p in data["gallery"][0]["pages"]], [names[1], names[3], names[0], names[2]])
+        basilisk = next(c for c in data["gallery"] if c["title"] == "Basilisk")
+        self.assertEqual(Path(basilisk["pages"][0]).name, "Basilisk design final.jpeg")
