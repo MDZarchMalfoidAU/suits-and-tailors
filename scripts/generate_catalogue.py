@@ -1,0 +1,101 @@
+"""Build the catalogue from numbered artwork folders."""
+import argparse
+import json
+import re
+from pathlib import Path
+
+EXTS = {".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif"}
+CATEGORIES = ("characters", "creatures")
+
+def numbered(name):
+    m = re.fullmatch(r"([0-9]+)-([a-z0-9]+(?:-[a-z0-9]+)*)", name)
+    if not m or int(m[1]) < 1:
+        raise ValueError(f"Invalid numbered folder: {name}")
+    return int(m[1]), m[2]
+
+def visible(path):
+    if not path.exists():
+        return []
+    if not path.is_dir() or path.is_symlink():
+        raise ValueError(f"Expected real directory: {path}")
+    return [p for p in path.iterdir() if not p.name.startswith(".")]
+
+def ordered(root, prefix, known):
+    folders = set(known)
+    for p in visible(root / prefix):
+        if not p.is_dir() or p.is_symlink():
+            raise ValueError(f"Unexpected entry: {p}")
+        folders.add(p.name)
+    seen = {}
+    for folder in folders:
+        n, _ = numbered(folder)
+        if n in seen:
+            raise ValueError(f"Duplicate folder number: {seen[n]} and {folder}")
+        seen[n] = folder
+    return [seen[n] for n in sorted(seen)]
+
+def images(root, prefix):
+    found = {}
+    for p in visible(root / prefix):
+        if p.is_symlink() or not p.is_file() or p.suffix.lower() not in EXTS or not re.fullmatch(r"[0-9]+", p.stem):
+            raise ValueError(f"Use numbered PNG/JPG/JPEG/WebP/AVIF/GIF files: {p}")
+        n = int(p.stem)
+        if n < 1 or n in found:
+            raise ValueError(f"Invalid or duplicate page number: {p}")
+        if p.stat().st_size == 0:
+            raise ValueError(f"Empty image: {p}")
+        found[n] = p.relative_to(root).as_posix()
+    return [found[n] for n in sorted(found)]
+
+def build_group(root, prefix, known, group, value, id_prefix):
+    result = []
+    for folder in ordered(root, prefix, known):
+        entry = known.get(folder, {})
+        pages = images(root, f"{prefix}/{folder}")
+        result.append({"id": entry.get("id", f"{id_prefix}-{folder}"), group: value,
+                       "title": entry.get("title", numbered(folder)[1].replace("-", " ").title()),
+                       "summary": entry.get("summary", ""), "pages": pages,
+                       "cover": pages[0] if pages else ""})
+    return result
+
+def validate_groups(root, prefix, allowed):
+    for p in visible(root / prefix):
+        if p.name not in allowed or not p.is_dir() or p.is_symlink():
+            raise ValueError(f"Unknown collection: {p}")
+
+def generate(root):
+    meta = json.loads((root / "metadata.json").read_text(encoding="utf-8"))
+    books = meta["books"]
+    numbers = [b["number"] for b in books]
+    if len(numbers) != len(set(numbers)):
+        raise ValueError("Duplicate book number")
+    validate_groups(root, "comics", {f"book-{n:02d}" for n in numbers})
+    validate_groups(root, "gallery", CATEGORIES)
+    def registered(entries, key, allowed):
+        result = {v: {} for v in allowed}
+        for e in entries:
+            v, folder = e[key], e["folder"]
+            if v not in result or folder in result[v]:
+                raise ValueError(f"Duplicate or unknown metadata entry: {e}")
+            result[v][folder] = e
+        return result
+    known = registered(meta["chapters"], "book", numbers)
+    known_gallery = registered(meta["gallery"], "category", CATEGORIES)
+    chapters, gallery = [], []
+    for n in numbers:
+        chapters += build_group(root, f"comics/book-{n:02d}", known[n], "book", n, f"book-{n:02d}")
+    for cat in CATEGORIES:
+        gallery += build_group(root, f"gallery/{cat}", known_gallery[cat], "category", cat, cat)
+    for entries in (chapters, gallery):
+        if len({c["id"] for c in entries}) != len(entries):
+            raise ValueError("Duplicate entry ID")
+    return dict(books=books, chapters=chapters, gallery=gallery)
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    args = parser.parse_args()
+    data = generate(args.root)
+    (args.root / "catalogue.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"{len(data['chapters'])} episodes, {sum(len(c['pages']) for c in data['chapters'])} comic pages; "
+          f"{len(data['gallery'])} gallery entries, {sum(len(c['pages']) for c in data['gallery'])} sheets.")
