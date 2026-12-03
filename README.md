@@ -7,7 +7,7 @@ Suits &amp; Tailors | An unofficial Harry Potter Malfoid AU fan comic. A seven-b
 GitHub Pages uses GitHub Actions. Main-branch pushes validate and publish automatically; development pushes validate and create a preview artifact only.
 
 - Comic pages: `comics/book-04/09-tempting-fate/001.webp` (Books 04–07).
-- Character sheets: `gallery/characters/01-harry-potter/001.png`.
+- Character sheets: `gallery/characters/02-harry-potter/001.png`.
 - Creature sheets: `gallery/creatures/04-basilisk/001.jpg`.
 - Use the registered numbered lowercase folder names. Comic pages must still have numbered filenames (001.webp, 002.webp, etc.). Character and creature artwork may retain its original filename, including spaces, punctuation and Unicode. Gallery images are naturally sorted by filename (case-insensitive; e.g. Design 2 before Design 10). Non-image files inside gallery entry folders are ignored. PNG, JPEG, WebP, AVIF and GIF may be mixed; extensions are case-insensitive. No conversion or cropping.
 - Use exact registered folder names below. New numbered folders are discovered automatically, with titles inferred from slugs; add metadata for custom titles. Duplicate numeric positions are rejected. Do not rename registered folders without updating metadata.
@@ -31,10 +31,10 @@ GitHub Pages uses GitHub Actions. Main-branch pushes validate and publish automa
 
 ### Registered gallery folders
 
-- `gallery/characters/01-harry-potter/` — Harry Potter
-- `gallery/characters/02-ron-weasley/` — Ron Weasley
-- `gallery/characters/03-hermione-granger/` — Hermione Granger
-- `gallery/characters/04-dracaena-malfoy/` — Dracaena Malfoy
+- `gallery/characters/01-dracaena-malfoy/` — Dracaena Malfoy
+- `gallery/characters/02-harry-potter/` — Harry Potter
+- `gallery/characters/03-ron-weasley/` — Ron Weasley
+- `gallery/characters/04-hermione-granger/` — Hermione Granger
 - `gallery/characters/05-vincent-crabbe/` — Vincent Crabbe
 - `gallery/characters/06-gregory-goyle/` — Gregory Goyle
 - `gallery/characters/07-ginny-weasley/` — Ginny Weasley

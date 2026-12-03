@@ -114,23 +114,23 @@
   "gallery": [
     {
       "category": "characters",
-      "folder": "01-harry-potter",
+      "folder": "01-dracaena-malfoy",
+      "title": "Dracaena Malfoy"
+    },
+    {
+      "category": "characters",
+      "folder": "02-harry-potter",
       "title": "Harry Potter"
     },
     {
       "category": "characters",
-      "folder": "02-ron-weasley",
+      "folder": "03-ron-weasley",
       "title": "Ron Weasley"
     },
     {
       "category": "characters",
-      "folder": "03-hermione-granger",
+      "folder": "04-hermione-granger",
       "title": "Hermione Granger"
-    },
-    {
-      "category": "characters",
-      "folder": "04-dracaena-malfoy",
-      "title": "Dracaena Malfoy"
     },
     {
       "category": "characters",
