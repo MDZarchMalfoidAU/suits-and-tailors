@@ -2,14 +2,14 @@
 Suits &amp; Tailors | An unofficial Harry Potter Malfoid AU fan comic. A seven-book reimagining of rivalry, romance, family loyalty and redemption, exploring the untold story of Dracaena Malfoy and the Boy Who Lived.
 
 
-## Automated uploads (development version)
+## Automated uploads
 
-Not live until approved and GitHub Pages Source is switched to GitHub Actions. Development pushes validate and create a preview artifact only.
+GitHub Pages uses GitHub Actions. Main-branch pushes validate and publish automatically; development pushes validate and create a preview artifact only.
 
 - Comic pages: `comics/book-04/09-tempting-fate/001.webp` (Books 04–07).
 - Character sheets: `gallery/characters/01-harry-potter/001.png`.
 - Creature sheets: `gallery/creatures/04-basilisk/001.jpg`.
-- Use numbered lowercase folder slugs and numbered filenames. PNG, JPEG, WebP, AVIF and GIF may be mixed; extensions are case-insensitive. No conversion or cropping.
+- Use the registered numbered lowercase folder names. Comic pages must still have numbered filenames (001.webp, 002.webp, etc.). Character and creature artwork may retain its original filename, including spaces, punctuation and Unicode. Gallery images are naturally sorted by filename (case-insensitive; e.g. Design 2 before Design 10). Non-image files inside gallery entry folders are ignored. PNG, JPEG, WebP, AVIF and GIF may be mixed; extensions are case-insensitive. No conversion or cropping.
 - Use exact registered folder names below. New numbered folders are discovered automatically, with titles inferred from slugs; add metadata for custom titles. Duplicate numeric positions are rejected. Do not rename registered folders without updating metadata.
 - Commit only publication-ready complete batches. Deleting files removes pages; registered entries remain as empty placeholders. Git does not store empty directories unless they contain a hidden placeholder.
 - Local preview: `python scripts/generate_catalogue.py` then `python -m http.server 8000`. Never edit catalogue.json manually.

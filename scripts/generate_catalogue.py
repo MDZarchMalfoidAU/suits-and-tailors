@@ -47,11 +47,30 @@ def images(root, prefix):
         found[n] = p.relative_to(root).as_posix()
     return [found[n] for n in sorted(found)]
 
+def gallery_images(root, prefix):
+    """Accept original gallery filenames; sort naturally and consistently."""
+    found = []
+    for p in visible(root / prefix):
+        if p.is_symlink() or not p.is_file():
+            raise ValueError(f"Unexpected gallery entry: {p}")
+        if p.suffix.lower() not in EXTS:
+            continue
+        if "\\" in p.name or any(ord(ch) < 32 or ord(ch) == 127 for ch in p.name):
+            raise ValueError(f"Unsupported control character or backslash in filename: {p}")
+        if p.stat().st_size == 0:
+            raise ValueError(f"Empty image: {p}")
+        found.append(p)
+    def key(p):
+        parts = re.split(r"([0-9]+)", p.name.casefold())
+        return ([int(part) if i % 2 else part for i, part in enumerate(parts)], p.name)
+    return [p.relative_to(root).as_posix() for p in sorted(found, key=key)]
+
+
 def build_group(root, prefix, known, group, value, id_prefix):
     result = []
     for folder in ordered(root, prefix, known):
         entry = known.get(folder, {})
-        pages = images(root, f"{prefix}/{folder}")
+        pages = (gallery_images if group == "category" else images)(root, f"{prefix}/{folder}")
         result.append({"id": entry.get("id", f"{id_prefix}-{folder}"), group: value,
                        "title": entry.get("title", numbered(folder)[1].replace("-", " ").title()),
                        "summary": entry.get("summary", ""), "pages": pages,
