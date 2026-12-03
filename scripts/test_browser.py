@@ -6,7 +6,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as tmp:
@@ -42,12 +42,12 @@ with tempfile.TemporaryDirectory() as tmp:
             page.locator("#stage img").wait_for()
             page.locator("#stage img").evaluate("(img) => img.decode()")
             page.locator("#next").click()
-            assert "2 /" in page.locator("#count").inner_text()
+            expect(page.locator("#count")).to_contain_text("2 /")
             page.goto(url + "#characters")
             page.locator(".gallery-section").first.wait_for()
             assert page.locator(".gallery-section .chapter").count() == len(original["gallery"])
             page.get_by_role("link", name="Creatures", exact=True).click()
-            assert page.locator(".gallery-section").count() == 1
+            expect(page.locator(".gallery-section")).to_have_count(1)
             page.goto(url + "#gallery-reader?id=characters-01-harry-potter")
             page.locator("#stage img").wait_for()
             page.locator("#stage img").evaluate("(img) => img.decode()")
@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory() as tmp:
             assert page.evaluate("JSON.parse(localStorage.getItem('malfoid:last')).id") == first["id"]
             page.goto(url + "#reader?id=" + first["id"])
             page.locator("#stage img").wait_for()
-            assert "2 /" in page.locator("#count").inner_text()
+            expect(page.locator("#count")).to_contain_text("2 /")
             page.set_viewport_size({"width": 390, "height": 844})
             page.goto(url + "#characters")
             page.locator(".gallery-section").first.wait_for()
