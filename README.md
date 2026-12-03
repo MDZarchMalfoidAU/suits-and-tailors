@@ -34,7 +34,7 @@ GitHub Pages uses GitHub Actions. Main-branch pushes validate and publish automa
 - `gallery/characters/01-harry-potter/` — Harry Potter
 - `gallery/characters/02-ron-weasley/` — Ron Weasley
 - `gallery/characters/03-hermione-granger/` — Hermione Granger
-- `gallery/characters/04-draco-malfoy/` — Draco Malfoy
+- `gallery/characters/04-dracaena-malfoy/` — Dracaena Malfoy
 - `gallery/characters/05-vincent-crabbe/` — Vincent Crabbe
 - `gallery/characters/06-gregory-goyle/` — Gregory Goyle
 - `gallery/characters/07-ginny-weasley/` — Ginny Weasley
