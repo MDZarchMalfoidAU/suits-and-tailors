@@ -1,0 +1,74 @@
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+from generate_catalogue import generate
+
+ROOT = Path(__file__).resolve().parents[1]
+
+class Tests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        shutil.copy(ROOT / "metadata.json", self.root)
+
+    def add(self, name, content=b"fixture"):
+        p = self.root / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(content)
+        return p
+
+    def test_existing(self):
+        data = generate(ROOT)
+        baseline = json.loads((ROOT / "scripts/baseline.json").read_text())
+        for old in baseline:
+            new = next(c for c in data["chapters"] if c["id"] == old["id"])
+            self.assertEqual(new["title"], old["title"])
+            self.assertEqual(new["book"], old["book"])
+        # Original paths are tested separately at migration time; future deletions are allowed.
+        self.assertGreaterEqual(len(data["gallery"]), 30)
+        for entry in data["chapters"] + data["gallery"]:
+            for page in entry["pages"]:
+                self.assertTrue((ROOT / page).is_file())
+
+    def test_discover_sort_delete(self):
+        a = self.add("comics/book-04/09-tempting-fate/010.webp")
+        self.add("comics/book-04/09-tempting-fate/002.png")
+        self.add("comics/book-04/10-new-chapter/001.jpg")
+        self.add("gallery/characters/01-harry-potter/010.JPG")
+        b = self.add("gallery/characters/01-harry-potter/002.webp")
+        self.add("gallery/creatures/04-basilisk/001.png")
+        self.add("gallery/characters/27-new-character/001.avif")
+        data = generate(self.root)
+        c = next(c for c in data["chapters"] if c["id"] == "tempting-fate")
+        self.assertEqual(c["title"], "Tempting Fate")
+        self.assertEqual([Path(p).name for p in c["pages"]], ["002.png", "010.webp"])
+        self.assertEqual(next(c for c in data["chapters"] if c["id"] == "book-04-10-new-chapter")["title"], "New Chapter")
+        self.assertEqual([Path(p).name for p in data["gallery"][0]["pages"]], ["002.webp", "010.JPG"])
+        self.assertGreaterEqual(len(data["gallery"]), 31)
+        a.unlink()
+        b.unlink()
+        self.assertEqual(len(next(c for c in generate(self.root)["chapters"] if c["id"] == "tempting-fate")["pages"]), 1)
+        self.assertEqual(len(generate(self.root)["gallery"][0]["pages"]), 1)
+
+    def test_duplicate_page(self):
+        self.add("gallery/characters/01-harry-potter/001.png")
+        self.add("gallery/characters/01-harry-potter/1.jpg")
+        with self.assertRaisesRegex(ValueError, "duplicate page"):
+            generate(self.root)
+
+    def test_duplicate_folder(self):
+        self.add("comics/book-04/01-wrong-name/001.png")
+        with self.assertRaisesRegex(ValueError, "Duplicate folder"):
+            generate(self.root)
+
+    def test_invalid_file(self):
+        p = self.add("gallery/creatures/04-basilisk/001.png", b"")
+        with self.assertRaisesRegex(ValueError, "Empty image"):
+            generate(self.root)
+        p.unlink()
+        self.add("gallery/creatures/04-basilisk/001.txt")
+        with self.assertRaisesRegex(ValueError, "numbered"):
+            generate(self.root)
