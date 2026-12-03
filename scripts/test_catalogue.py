@@ -37,8 +37,8 @@ class Tests(unittest.TestCase):
         a = self.add("comics/book-04/09-tempting-fate/010.webp")
         self.add("comics/book-04/09-tempting-fate/002.png")
         self.add("comics/book-04/10-new-chapter/001.jpg")
-        self.add("gallery/characters/01-harry-potter/010.JPG")
-        b = self.add("gallery/characters/01-harry-potter/002.webp")
+        self.add("gallery/characters/02-harry-potter/010.JPG")
+        b = self.add("gallery/characters/02-harry-potter/002.webp")
         self.add("gallery/creatures/04-basilisk/001.png")
         self.add("gallery/characters/27-new-character/001.avif")
         data = generate(self.root)
@@ -46,12 +46,12 @@ class Tests(unittest.TestCase):
         self.assertEqual(c["title"], "Tempting Fate")
         self.assertEqual([Path(p).name for p in c["pages"]], ["002.png", "010.webp"])
         self.assertEqual(next(c for c in data["chapters"] if c["id"] == "book-04-10-new-chapter")["title"], "New Chapter")
-        self.assertEqual([Path(p).name for p in data["gallery"][0]["pages"]], ["002.webp", "010.JPG"])
+        self.assertEqual([Path(p).name for p in next(c for c in data["gallery"] if c["title"] == "Harry Potter")["pages"]], ["002.webp", "010.JPG"])
         self.assertGreaterEqual(len(data["gallery"]), 31)
         a.unlink()
         b.unlink()
         self.assertEqual(len(next(c for c in generate(self.root)["chapters"] if c["id"] == "tempting-fate")["pages"]), 1)
-        self.assertEqual(len(generate(self.root)["gallery"][0]["pages"]), 1)
+        self.assertEqual(len(next(c for c in generate(self.root)["gallery"] if c["title"] == "Harry Potter")["pages"]), 1)
 
     def test_duplicate_page(self):
         self.add("comics/book-04/09-tempting-fate/001.png")
@@ -74,13 +74,13 @@ class Tests(unittest.TestCase):
             generate(self.root)
 
     def test_original_gallery_filenames(self):
-        prefix = "gallery/characters/01-harry-potter/"
+        prefix = "gallery/characters/02-harry-potter/"
         names = ["Design 10.png", "Design 2.JPG", "Harry Potter (référence #1 & 100%).webp", "Design 2.png"]
         for name in names:
             self.add(prefix + name)
         self.add(prefix + "notes.txt")
         self.add("gallery/creatures/04-basilisk/Basilisk design final.jpeg")
         data = generate(self.root)
-        self.assertEqual([Path(p).name for p in data["gallery"][0]["pages"]], [names[1], names[3], names[0], names[2]])
+        self.assertEqual([Path(p).name for p in next(c for c in data["gallery"] if c["title"] == "Harry Potter")["pages"]], [names[1], names[3], names[0], names[2]])
         basilisk = next(c for c in data["gallery"] if c["title"] == "Basilisk")
         self.assertEqual(Path(basilisk["pages"][0]).name, "Basilisk design final.jpeg")
