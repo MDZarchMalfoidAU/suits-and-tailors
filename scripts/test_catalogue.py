@@ -58,7 +58,7 @@ class Tests(unittest.TestCase):
         meta = json.loads(meta_path.read_text())
         entry = next(c for c in meta["chapters"] if c["id"] == "girl-talk")
         entry["discussion"] = {
-            "community": "https://www.reddit.com/r/mAIfoid/comments/abc123/",
+            "community": "https://www.reddit.com/r/mAIfoid/comments/abc123/chapter_title/",
             "original": "https://www.reddit.com/r/HarryPotterAIArt/s/DeF456AbCd",
         }
         meta_path.write_text(json.dumps(meta))

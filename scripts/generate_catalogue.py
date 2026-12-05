@@ -76,7 +76,7 @@ def discussion_links(entry):
         if key not in raw:
             continue
         url = raw[key]
-        pattern = rf"https://www\.reddit\.com/r/{subreddit}/(?:comments/[a-z0-9]+|s/[a-z0-9]+)/?"
+        pattern = rf"https://www\.reddit\.com/r/{subreddit}/(?:comments/[a-z0-9]+(?:/[a-z0-9_-]+)?|s/[a-z0-9]+)/?"
         if not isinstance(url, str) or not re.fullmatch(pattern, url, re.IGNORECASE):
             raise ValueError(f"Invalid Reddit discussion URL: {key}")
         result[key] = url

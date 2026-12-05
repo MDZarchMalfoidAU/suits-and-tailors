@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as tmp:
     metadata_path = site / "metadata.json"
     metadata = json.loads(metadata_path.read_text())
     first_meta = next(c for c in metadata["chapters"] if c["id"] == first["id"])
-    first_meta["discussion"] = {"community": "https://www.reddit.com/r/mAIfoid/comments/abc123/", "original": "https://www.reddit.com/r/HarryPotterAIArt/s/DeF456AbCd"}
+    first_meta["discussion"] = {"community": "https://www.reddit.com/r/mAIfoid/comments/abc123/chapter_title/", "original": "https://www.reddit.com/r/HarryPotterAIArt/s/DeF456AbCd"}
     metadata_path.write_text(json.dumps(metadata))
     # Copy an existing comic image into a temporary gallery only; never publish it.
     gallery = site / "gallery/characters/02-harry-potter"
