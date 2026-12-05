@@ -67,7 +67,7 @@ def gallery_images(root, prefix):
 
 
 def discussion_links(entry):
-    """Accept only direct Reddit discussion URLs in the designated subreddits."""
+    """Accept direct Reddit discussion and share URLs in the designated subreddits."""
     raw = entry.get("discussion", {})
     if not isinstance(raw, dict):
         raise ValueError("Invalid discussion metadata")
@@ -76,7 +76,7 @@ def discussion_links(entry):
         if key not in raw:
             continue
         url = raw[key]
-        pattern = rf"https://www\.reddit\.com/r/{subreddit}/comments/[a-z0-9]+/?"
+        pattern = rf"https://www\.reddit\.com/r/{subreddit}/(?:comments/[a-z0-9]+|s/[a-z0-9]+)/?"
         if not isinstance(url, str) or not re.fullmatch(pattern, url, re.IGNORECASE):
             raise ValueError(f"Invalid Reddit discussion URL: {key}")
         result[key] = url

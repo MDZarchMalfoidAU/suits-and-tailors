@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as tmp:
     metadata_path = site / "metadata.json"
     metadata = json.loads(metadata_path.read_text())
     first_meta = next(c for c in metadata["chapters"] if c["id"] == first["id"])
-    first_meta["discussion"] = {"community": "https://www.reddit.com/r/mAIfoid/comments/abc123/", "original": "https://www.reddit.com/r/HarryPotterAIArt/comments/def456/"}
+    first_meta["discussion"] = {"community": "https://www.reddit.com/r/mAIfoid/comments/abc123/", "original": "https://www.reddit.com/r/HarryPotterAIArt/s/DeF456AbCd"}
     metadata_path.write_text(json.dumps(metadata))
     # Copy an existing comic image into a temporary gallery only; never publish it.
     gallery = site / "gallery/characters/02-harry-potter"
@@ -72,6 +72,7 @@ with tempfile.TemporaryDirectory() as tmp:
             expect(page.locator("#chapter-discussion")).to_be_visible()
             expect(page.locator("#chapter-discussion a")).to_have_count(2)
             expect(page.locator("#chapter-discussion a").first).to_have_attribute("href", first_meta["discussion"]["community"])
+            expect(page.locator("#chapter-discussion a").last).to_have_attribute("href", first_meta["discussion"]["original"])
             page.locator("#mode").select_option("spread")
             page.locator("#jump").select_option(str(len(first["pages"]) - 1))
             expect(page.locator("#chapter-discussion")).to_be_visible()
