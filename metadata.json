@@ -52,14 +52,20 @@
       "id": "girl-talk",
       "book": 4,
       "title": "Girl Talk",
-      "summary": ""
+      "summary": "",
+      "discussion": {
+        "original": "https://www.reddit.com/r/HarryPotterAIArt/comments/1xkxr66/"
+      }
     },
     {
       "folder": "05-like-father-like-son",
       "id": "like-father-like-son",
       "book": 4,
       "title": "Like Father, Like Son",
-      "summary": ""
+      "summary": "",
+      "discussion": {
+        "community": "https://www.reddit.com/r/mAIfoid/comments/1xskwur/"
+      }
     },
     {
       "folder": "06-task-2-prologue",
@@ -80,28 +86,41 @@
       "id": "task-2-mission-accomplished",
       "book": 4,
       "title": "Task 2 (Part 3/3 - Mission Accomplished)",
-      "summary": ""
+      "summary": "",
+      "discussion": {
+        "community": "https://www.reddit.com/r/mAIfoid/comments/1xwx7ww/"
+      }
     },
     {
       "folder": "09-tempting-fate",
       "id": "tempting-fate",
       "book": 4,
       "title": "Tempting Fate",
-      "summary": ""
+      "summary": "",
+      "discussion": {
+        "community": "https://www.reddit.com/r/mAIfoid/comments/1xyu7e6/"
+      }
     },
     {
       "folder": "01-conflicting-loyalties-his-trust",
       "id": "conflicting-loyalties-his-trust",
       "book": 5,
       "title": "Conflicting Loyalties (Part 1/2 - His Trust)",
-      "summary": ""
+      "summary": "",
+      "discussion": {
+        "original": "https://www.reddit.com/r/HarryPotterAIArt/comments/1y4d60r/",
+        "community": "https://www.reddit.com/r/mAIfoid/comments/1y4dv30/"
+      }
     },
     {
       "folder": "02-conflicting-loyalties-her-truth",
       "id": "conflicting-loyalties-her-truth",
       "book": 5,
       "title": "Conflicting Loyalties (Part 2/2 - Her Truth)",
-      "summary": ""
+      "summary": "",
+      "discussion": {
+        "community": "https://www.reddit.com/r/mAIfoid/comments/1y5hzqr/"
+      }
     },
     {
       "folder": "03-separate-ways",

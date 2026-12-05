@@ -19,6 +19,12 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run([sys.executable, str(ROOT / "scripts/generate_catalogue.py"), "--root", str(site)], check=True)
     original = json.loads((site / "catalogue.json").read_text())
     first = next(c for c in original["chapters"] if len(c["pages"]) >= 2)
+    # Use a temporary discussion fixture so reader tests do not depend on public Reddit availability.
+    metadata_path = site / "metadata.json"
+    metadata = json.loads(metadata_path.read_text())
+    first_meta = next(c for c in metadata["chapters"] if c["id"] == first["id"])
+    first_meta["discussion"] = {"community": "https://www.reddit.com/r/mAIfoid/comments/abc123/", "original": "https://www.reddit.com/r/HarryPotterAIArt/comments/def456/"}
+    metadata_path.write_text(json.dumps(metadata))
     # Copy an existing comic image into a temporary gallery only; never publish it.
     gallery = site / "gallery/characters/02-harry-potter"
     gallery.mkdir(parents=True, exist_ok=True)
@@ -59,7 +65,24 @@ with tempfile.TemporaryDirectory() as tmp:
             page.goto(url + "#reader?id=" + first["id"])
             page.locator("#stage img").wait_for()
             expect(page.locator("#count")).to_contain_text("2 /")
+            page.locator("#mode").select_option("single")
+            page.locator("#jump").select_option("1")
+            expect(page.locator("#chapter-discussion")).to_be_hidden()
+            page.locator("#jump").select_option(str(len(first["pages"])))
+            expect(page.locator("#chapter-discussion")).to_be_visible()
+            expect(page.locator("#chapter-discussion a")).to_have_count(2)
+            expect(page.locator("#chapter-discussion a").first).to_have_attribute("href", first_meta["discussion"]["community"])
+            page.locator("#mode").select_option("spread")
+            page.locator("#jump").select_option(str(len(first["pages"]) - 1))
+            expect(page.locator("#chapter-discussion")).to_be_visible()
+            page.locator("#mode").select_option("scroll")
+            expect(page.locator("#chapter-discussion")).to_be_visible()
             page.set_viewport_size({"width": 390, "height": 844})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            page.locator("#mode").select_option("single")
+            page.goto(url + "#gallery-reader?id=characters-02-harry-potter")
+            page.locator("#stage img").first.wait_for()
+            expect(page.locator("#chapter-discussion")).to_have_count(0)
             page.goto(url + "#characters")
             page.locator(".gallery-section").first.wait_for()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

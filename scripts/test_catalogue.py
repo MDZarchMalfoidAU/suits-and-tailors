@@ -53,6 +53,25 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(next(c for c in generate(self.root)["chapters"] if c["id"] == "tempting-fate")["pages"]), 1)
         self.assertEqual(len(next(c for c in generate(self.root)["gallery"] if c["title"] == "Harry Potter")["pages"]), 1)
 
+    def test_discussions(self):
+        meta_path = self.root / "metadata.json"
+        meta = json.loads(meta_path.read_text())
+        entry = next(c for c in meta["chapters"] if c["id"] == "girl-talk")
+        entry["discussion"] = {
+            "community": "https://www.reddit.com/r/mAIfoid/comments/abc123/",
+            "original": "https://www.reddit.com/r/HarryPotterAIArt/comments/def456/",
+        }
+        meta_path.write_text(json.dumps(meta))
+        data = generate(self.root)
+        self.assertEqual(next(c for c in data["chapters"] if c["id"] == "girl-talk")["discussion"], entry["discussion"])
+        self.assertTrue(all("discussion" not in g for g in data["gallery"]))
+        self.add("comics/book-04/10-new-chapter/001.jpg")
+        self.assertEqual(next(c for c in generate(self.root)["chapters"] if c["id"] == "book-04-10-new-chapter")["discussion"], {})
+        entry["discussion"]["community"] = "https://example.com/r/mAIfoid/comments/abc123/"
+        meta_path.write_text(json.dumps(meta))
+        with self.assertRaisesRegex(ValueError, "Invalid Reddit discussion URL"):
+            generate(self.root)
+
     def test_duplicate_page(self):
         self.add("comics/book-04/09-tempting-fate/001.png")
         self.add("comics/book-04/09-tempting-fate/1.jpg")
