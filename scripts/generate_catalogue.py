@@ -66,6 +66,25 @@ def gallery_images(root, prefix):
     return [p.relative_to(root).as_posix() for p in sorted(found, key=key)]
 
 
+def discussion_links(entry):
+    """Accept direct Reddit discussion and share URLs in the designated subreddits."""
+    raw = entry.get("discussion", {})
+    if not isinstance(raw, dict):
+        raise ValueError("Invalid discussion metadata")
+    result = {}
+    for key, subreddit in (("community", "mAIfoid"), ("original", "HarryPotterAIArt")):
+        if key not in raw:
+            continue
+        url = raw[key]
+        pattern = rf"https://www\.reddit\.com/r/{subreddit}/(?:comments/[a-z0-9]+(?:/[a-z0-9_-]+)?|s/[a-z0-9]+)/?"
+        if not isinstance(url, str) or not re.fullmatch(pattern, url, re.IGNORECASE):
+            raise ValueError(f"Invalid Reddit discussion URL: {key}")
+        result[key] = url
+    if set(raw) - set(result):
+        raise ValueError("Unknown discussion metadata key")
+    return result
+
+
 def build_group(root, prefix, known, group, value, id_prefix):
     result = []
     for folder in ordered(root, prefix, known):
@@ -75,6 +94,8 @@ def build_group(root, prefix, known, group, value, id_prefix):
                        "title": entry.get("title", numbered(folder)[1].replace("-", " ").title()),
                        "summary": entry.get("summary", ""), "pages": pages,
                        "cover": pages[0] if pages else ""})
+        if group == "book":
+            result[-1]["discussion"] = discussion_links(entry)
     return result
 
 def validate_groups(root, prefix, allowed):
