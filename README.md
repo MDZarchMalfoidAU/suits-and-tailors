@@ -28,6 +28,7 @@ GitHub Pages uses GitHub Actions. Main-branch pushes validate and publish automa
 - `comics/book-05/01-conflicting-loyalties-his-trust/` — Conflicting Loyalties (Part 1/2 - His Trust)
 - `comics/book-05/02-conflicting-loyalties-her-truth/` — Conflicting Loyalties (Part 2/2 - Her Truth)
 - `comics/book-05/03-separate-ways/` — Separate Ways (Timelapse)
+- `comics/book-05/04-girl-talk-ii-a-professional-courtesy/` — Girl Talk II: A Professional Courtesy
 
 ### Registered gallery folders
 
