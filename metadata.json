@@ -167,7 +167,15 @@
       }
     },
     {
-      "folder": "05-meanwhile-with-the-boys",
+      "folder": "05-omake-their-own-inner-circle",
+      "id": "omake-their-own-inner-circle",
+      "book": 5,
+      "title": "Omake - Their Own Inner Circle",
+      "summary": "",
+      "discussion": {}
+    },
+    {
+      "folder": "06-meanwhile-with-the-boys",
       "id": "meanwhile-with-the-boys",
       "book": 5,
       "title": "Meanwhile, With the Boys",
