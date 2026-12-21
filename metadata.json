@@ -193,7 +193,11 @@
       "id": "the-lion-and-the-serpent",
       "book": 5,
       "title": "The Lion and the Serpent",
-      "summary": ""
+      "summary": "",
+      "discussion": {
+        "community": "https://www.reddit.com/r/mAIfoid/comments/1yq6m81/suits_tailors_book_5_lion_serpent/",
+        "original": "https://www.reddit.com/r/HarryPotterAIArt/comments/1yq6s5q/suits_tailors_book_5_lion_serpent/"
+      }
     }
   ],
   "gallery": [
