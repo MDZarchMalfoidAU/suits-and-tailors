@@ -134,6 +134,18 @@ def generate(root):
     return dict(books=books, chapters=chapters, gallery=gallery)
 
 SPOILER_CATEGORIES = ("chapter-drafts", "imagined-panels", "what-ifs", "character-concepts", "deleted-scenes", "omakes")
+def spoiler_scripts(root, path):
+    result = []
+    for p in sorted(visible(path), key=lambda p: (p.name.casefold(), p.name)):
+        if p.suffix.lower() != ".txt" or not p.is_file():
+            continue
+        if p.is_symlink() or "\\" in p.name or any(ord(ch) < 32 or ord(ch) == 127 for ch in p.name):
+            raise ValueError(f"Invalid spoiler script path: {p}")
+        if not p.read_text(encoding="utf-8").strip():
+            raise ValueError(f"Empty spoiler script: {p}")
+        result.append({"title": p.stem.replace("-", " ").replace("_", " "), "path": p.relative_to(root).as_posix()})
+    return result
+
 def generate_spoilers(root):
     base = root / "spoilers"
     result = []
@@ -155,9 +167,17 @@ def generate_spoilers(root):
                     raise ValueError(f"Use lowercase hyphenated spoiler folder names: {folder}")
                 group_pages = gallery_images(root, folder.relative_to(root).as_posix())
                 title = {"septumsempra-november-test-draft": "Septumsempra - November Test Draft", "under-the-mistletoe": "Under the mistletoe"}.get(folder.name, folder.name.replace("-", " ").title())
-                groups.append({"id": folder.name, "title": title, "pages": group_pages})
-            if pages or groups or cat == "imagined-panels":
-                categories.append({"id": cat, "pages": pages, "groups": groups})
+                item = {"id": folder.name, "title": title, "pages": group_pages}
+                scripts = spoiler_scripts(root, folder)
+                if scripts:
+                    item["scripts"] = scripts
+                groups.append(item)
+            scripts = spoiler_scripts(root, path)
+            if pages or groups or scripts or cat == "imagined-panels":
+                item = {"id": cat, "pages": pages, "groups": groups}
+                if scripts:
+                    item["scripts"] = scripts
+                categories.append(item)
         if categories:
             result.append({"number": n, "categories": categories})
     return {"books": result}

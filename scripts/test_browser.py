@@ -27,6 +27,10 @@ with tempfile.TemporaryDirectory() as tmp:
     metadata_path.write_text(json.dumps(metadata))
     # Isolate temporary spoiler fixtures from real uploaded panels, never publish them.
     shutil.rmtree(site / "spoilers", ignore_errors=True)
+    script_folder = site / "spoilers/book-05/imagined-panels/under-the-mistletoe"
+    script_folder.mkdir(parents=True)
+    script_text = "HARRY: Merry Christmas.\n\n<em>Literal stage direction</em>"
+    (script_folder / "Under the mistletoe.txt").write_text(script_text, encoding="utf-8")
     nested = site / "spoilers/book-06/imagined-panels/septumsempra-november-test-draft"
     nested.mkdir(parents=True)
     shutil.copy(site / first["pages"][0], nested / ("Original panel" + Path(first["pages"][0]).suffix))
@@ -122,6 +126,14 @@ with tempfile.TemporaryDirectory() as tmp:
             page.locator("#spoiler-archive summary").get_by_text("Septumsempra - November Test Draft (1)", exact=True).click()
             expect(page.locator("#spoiler-archive img")).to_have_count(3)
             expect(page.locator("#spoiler-archive img").first).to_have_attribute("src", "spoilers/book-06/imagined-panels/septumsempra-november-test-draft/Original%20panel" + Path(first["pages"][0]).suffix)
+            page.locator("#spoiler-archive summary").get_by_text("Book V", exact=True).click()
+            page.locator("#spoiler-archive summary").get_by_text("Imagined Panels (0 · 1 script)", exact=True).click()
+            page.locator("#spoiler-archive summary").get_by_text("Under the mistletoe (0 · 1 script)", exact=True).click()
+            expect(page.locator(".spoiler-script-text")).to_have_count(0)
+            page.locator("#spoiler-archive summary").get_by_text("Read script: Under the mistletoe", exact=True).click()
+            expect(page.locator(".spoiler-script-text")).to_have_text(script_text)
+            expect(page.locator(".spoiler-script-text em")).to_have_count(0)
+            assert page.locator(".spoiler-script-text").text_content() == script_text
             page.reload()
             expect(page.locator("#spoiler-warning")).to_be_visible()
             expect(page.locator("#spoiler-archive")).to_be_hidden()

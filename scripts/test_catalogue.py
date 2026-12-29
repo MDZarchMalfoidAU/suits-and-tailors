@@ -147,3 +147,14 @@ class Tests(unittest.TestCase):
         self.add("spoilers/book-05/imagined-panels/.gitkeep", b"")
         data = generate_spoilers(self.root)
         self.assertEqual(data["books"], [{"number": 5, "categories": [{"id": "imagined-panels", "pages": [], "groups": []}]}])
+
+    def test_spoiler_scripts_discovered_separately(self):
+        prefix = "spoilers/book-05/imagined-panels/under-the-mistletoe/"
+        self.add(prefix + "Under the mistletoe.txt", "HARRY: Merry Christmas.\n".encode("utf-8"))
+        self.add(prefix + "Panel 1.png")
+        self.add("spoilers/book-05/chapter-drafts/Another script.txt", b"Draft")
+        cats = generate_spoilers(self.root)["books"][0]["categories"]
+        self.assertEqual(cats[0]["scripts"][0]["title"], "Another script")
+        group = cats[1]["groups"][0]
+        self.assertEqual(group["pages"], [prefix + "Panel 1.png"])
+        self.assertEqual(group["scripts"], [{"title": "Under the mistletoe", "path": prefix + "Under the mistletoe.txt"}])
