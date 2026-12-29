@@ -142,3 +142,8 @@ class Tests(unittest.TestCase):
         self.add(prefix + "septumsempra-november-test-draft/Panel 2.webp")
         cat = generate_spoilers(self.root)["books"][0]["categories"][0]
         self.assertEqual(cat["groups"][0]["pages"], [prefix + "septumsempra-november-test-draft/Panel 2.webp", prefix + "septumsempra-november-test-draft/Panel 10.png"])
+
+    def test_empty_imagined_panels_visible_for_book_five(self):
+        self.add("spoilers/book-05/imagined-panels/.gitkeep", b"")
+        data = generate_spoilers(self.root)
+        self.assertEqual(data["books"], [{"number": 5, "categories": [{"id": "imagined-panels", "pages": [], "groups": []}]}])
