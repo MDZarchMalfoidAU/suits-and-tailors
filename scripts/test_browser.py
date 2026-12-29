@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory() as tmp:
     metadata_path.write_text(json.dumps(metadata))
     # Isolate temporary spoiler fixtures from real uploaded panels, never publish them.
     shutil.rmtree(site / "spoilers", ignore_errors=True)
-    nested = site / "spoilers/book-06/imagined-panels/septumsempra"
+    nested = site / "spoilers/book-06/imagined-panels/septumsempra-november-test-draft"
     nested.mkdir(parents=True)
     shutil.copy(site / first["pages"][0], nested / ("Original panel" + Path(first["pages"][0]).suffix))
     spoiler = site / "spoilers/book-07/imagined-panels"
@@ -119,9 +119,9 @@ with tempfile.TemporaryDirectory() as tmp:
             page.locator("#spoiler-archive summary").get_by_text("Book VI", exact=True).click()
             page.locator("#spoiler-archive summary").get_by_text("Imagined Panels (1)", exact=True).click()
             expect(page.locator("#spoiler-archive img")).to_have_count(2)
-            page.locator("#spoiler-archive summary").get_by_text("Septumsempra (1)", exact=True).click()
+            page.locator("#spoiler-archive summary").get_by_text("Septumsempra - November Test Draft (1)", exact=True).click()
             expect(page.locator("#spoiler-archive img")).to_have_count(3)
-            expect(page.locator("#spoiler-archive img").first).to_have_attribute("src", "spoilers/book-06/imagined-panels/septumsempra/Original%20panel" + Path(first["pages"][0]).suffix)
+            expect(page.locator("#spoiler-archive img").first).to_have_attribute("src", "spoilers/book-06/imagined-panels/septumsempra-november-test-draft/Original%20panel" + Path(first["pages"][0]).suffix)
             page.reload()
             expect(page.locator("#spoiler-warning")).to_be_visible()
             expect(page.locator("#spoiler-archive")).to_be_hidden()

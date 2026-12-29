@@ -154,7 +154,8 @@ def generate_spoilers(root):
                 if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", folder.name):
                     raise ValueError(f"Use lowercase hyphenated spoiler folder names: {folder}")
                 group_pages = gallery_images(root, folder.relative_to(root).as_posix())
-                groups.append({"id": folder.name, "title": folder.name.replace("-", " ").title(), "pages": group_pages})
+                title = {"septumsempra-november-test-draft": "Septumsempra - November Test Draft"}.get(folder.name, folder.name.replace("-", " ").title())
+                groups.append({"id": folder.name, "title": title, "pages": group_pages})
             if pages or groups or (n == 7 and cat == "imagined-panels"):
                 categories.append({"id": cat, "pages": pages, "groups": groups})
         if categories:
