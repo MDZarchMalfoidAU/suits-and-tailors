@@ -101,6 +101,7 @@ with tempfile.TemporaryDirectory() as tmp:
             page.locator(".gallery-section").first.wait_for()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             # Hidden spoiler entrance: three quick taps on the existing footer name.
+            page.set_viewport_size({"width": 1280, "height": 800})
             page.goto(url + "#home")
             seal = page.locator("#footer-seal")
             seal.click()
@@ -113,7 +114,10 @@ with tempfile.TemporaryDirectory() as tmp:
             expect(page.locator("#spoiler-warning")).to_be_visible()
             expect(page.locator("#spoiler-archive")).to_be_hidden()
             page.locator("#spoiler-accept").click()
-            expect(page.locator("#spoiler-warning")).to_be_hidden()
+            expect(page).to_have_url(url + "#room-of-spoilers")
+            expect(page.locator("h1")).to_have_text("The Room of Spoilers")
+            expect(page.locator("#spoiler-warning")).to_have_count(0)
+            assert page.locator("#spoiler-archive").evaluate("(el) => el.clientWidth") > 760
             expect(page.locator("#spoiler-archive")).to_contain_text("Book VII")
             assert page.locator("#spoiler-archive img").count() == 0
             page.locator("#spoiler-archive summary").get_by_text("Book VII", exact=True).click()
@@ -135,6 +139,7 @@ with tempfile.TemporaryDirectory() as tmp:
             expect(page.locator(".spoiler-script-text em")).to_have_count(0)
             assert page.locator(".spoiler-script-text").text_content() == script_text
             page.reload()
+            expect(page).to_have_url(url + "#door-394")
             expect(page.locator("#spoiler-warning")).to_be_visible()
             expect(page.locator("#spoiler-archive")).to_be_hidden()
             page.get_by_role("link", name="Turn back while you still can").click()
@@ -148,6 +153,15 @@ with tempfile.TemporaryDirectory() as tmp:
             expect(mobile).to_have_url(url + "#door-394")
             expect(mobile.locator("#spoiler-warning")).to_be_visible()
             assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            mobile.locator("#spoiler-accept").tap()
+            expect(mobile).to_have_url(url + "#room-of-spoilers")
+            expect(mobile.locator("#spoiler-archive")).to_contain_text("Book VII")
+            assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            mobile.get_by_role("link", name="Leave the room").tap()
+            expect(mobile).to_have_url(url + "#home")
+            mobile.goto(url + "#room-of-spoilers")
+            expect(mobile).to_have_url(url + "#door-394")
+            expect(mobile.locator("#spoiler-warning")).to_be_visible()
             mobile.close()
             assert not errors, errors
             browser.close()
