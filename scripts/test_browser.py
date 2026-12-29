@@ -13,7 +13,7 @@ with tempfile.TemporaryDirectory() as tmp:
     site = Path(tmp)
     for name in ("index.html", "metadata.json"):
         shutil.copy(ROOT / name, site)
-    for name in ("comics", "gallery"):
+    for name in ("comics", "gallery", "spoilers"):
         if (ROOT / name).exists():
             shutil.copytree(ROOT / name, site / name)
     subprocess.run([sys.executable, str(ROOT / "scripts/generate_catalogue.py"), "--root", str(site)], check=True)
@@ -25,6 +25,11 @@ with tempfile.TemporaryDirectory() as tmp:
     first_meta = next(c for c in metadata["chapters"] if c["id"] == first["id"])
     first_meta["discussion"] = {"community": "https://www.reddit.com/r/mAIfoid/comments/abc123/chapter_title/", "original": "https://www.reddit.com/r/HarryPotterAIArt/s/DeF456AbCd"}
     metadata_path.write_text(json.dumps(metadata))
+    # Temporary spoiler fixture, never publish it.
+    spoiler = site / "spoilers/book-07/imagined-panels"
+    spoiler.mkdir(parents=True, exist_ok=True)
+    shutil.copy(site / first["pages"][0], spoiler / ("02" + Path(first["pages"][0]).suffix))
+    shutil.copy(site / first["pages"][0], spoiler / ("01" + Path(first["pages"][0]).suffix))
     # Copy an existing comic image into a temporary gallery only; never publish it.
     gallery = site / "gallery/characters/02-harry-potter"
     gallery.mkdir(parents=True, exist_ok=True)
@@ -101,7 +106,12 @@ with tempfile.TemporaryDirectory() as tmp:
             expect(page.locator("#spoiler-archive")).to_be_hidden()
             page.locator("#spoiler-accept").click()
             expect(page.locator("#spoiler-warning")).to_be_hidden()
-            expect(page.locator("#spoiler-archive")).to_contain_text("The room is empty")
+            expect(page.locator("#spoiler-archive")).to_contain_text("Book VII")
+            assert page.locator("#spoiler-archive img").count() == 0
+            page.locator("#spoiler-archive summary").get_by_text("Book VII", exact=True).click()
+            page.locator("#spoiler-archive summary").get_by_text("Imagined Panels (2)", exact=True).click()
+            expect(page.locator("#spoiler-archive img")).to_have_count(2)
+            assert "/01." in page.locator("#spoiler-archive img").first.get_attribute("src")
             page.reload()
             expect(page.locator("#spoiler-warning")).to_be_visible()
             expect(page.locator("#spoiler-archive")).to_be_hidden()

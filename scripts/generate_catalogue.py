@@ -131,11 +131,32 @@ def generate(root):
             raise ValueError("Duplicate entry ID")
     return dict(books=books, chapters=chapters, gallery=gallery)
 
+SPOILER_CATEGORIES = ("chapter-drafts", "imagined-panels", "what-ifs", "character-concepts", "deleted-scenes", "omakes")
+def generate_spoilers(root):
+    base = root / "spoilers"
+    result = []
+    for n in (4, 5, 6, 7):
+        book = base / f"book-{n:02d}"
+        categories = []
+        for cat in SPOILER_CATEGORIES:
+            path = book / cat
+            if not path.is_dir():
+                continue
+            pages = images(root, path.relative_to(root).as_posix())
+            if pages or (n == 7 and cat == "imagined-panels"):
+                categories.append({"id": cat, "pages": pages})
+        if categories:
+            result.append({"number": n, "categories": categories})
+    return {"books": result}
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     args = parser.parse_args()
     data = generate(args.root)
     (args.root / "catalogue.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    spoiler_data = generate_spoilers(args.root)
+    (args.root / "spoilers").mkdir(exist_ok=True)
+    (args.root / "spoilers/catalogue.json").write_text(json.dumps(spoiler_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{len(data['chapters'])} episodes, {sum(len(c['pages']) for c in data['chapters'])} comic pages; "
           f"{len(data['gallery'])} gallery entries, {sum(len(c['pages']) for c in data['gallery'])} sheets.")

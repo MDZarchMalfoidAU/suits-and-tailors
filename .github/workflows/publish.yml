@@ -28,6 +28,7 @@ jobs:
           cp index.html catalogue.json _site/
           cp -r comics _site/
           if [ -d gallery ]; then cp -r gallery _site/; fi
+          cp -r spoilers _site/
           touch _site/.nojekyll
       - name: Upload preview artifact
         if: github.ref != 'refs/heads/main'
