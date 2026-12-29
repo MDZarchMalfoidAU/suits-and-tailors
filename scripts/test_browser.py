@@ -101,6 +101,7 @@ with tempfile.TemporaryDirectory() as tmp:
             page.locator(".gallery-section").first.wait_for()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             # Hidden spoiler entrance: three quick taps on the existing footer name.
+            page.set_viewport_size({"width": 1280, "height": 800})
             page.goto(url + "#home")
             seal = page.locator("#footer-seal")
             seal.click()
