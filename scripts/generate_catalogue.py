@@ -47,10 +47,12 @@ def images(root, prefix):
         found[n] = p.relative_to(root).as_posix()
     return [found[n] for n in sorted(found)]
 
-def gallery_images(root, prefix):
+def gallery_images(root, prefix, allow_subdirs=False):
     """Accept original gallery filenames; sort naturally and consistently."""
     found = []
     for p in visible(root / prefix):
+        if allow_subdirs and p.is_dir() and not p.is_symlink():
+            continue
         if p.is_symlink() or not p.is_file():
             raise ValueError(f"Unexpected gallery entry: {p}")
         if p.suffix.lower() not in EXTS:
@@ -142,9 +144,19 @@ def generate_spoilers(root):
             path = book / cat
             if not path.is_dir():
                 continue
-            pages = gallery_images(root, path.relative_to(root).as_posix())
-            if pages or (n == 7 and cat == "imagined-panels"):
-                categories.append({"id": cat, "pages": pages})
+            pages = gallery_images(root, path.relative_to(root).as_posix(), allow_subdirs=True)
+            groups = []
+            for folder in sorted(visible(path), key=lambda p: (p.name.casefold(), p.name)):
+                if not folder.is_dir():
+                    continue
+                if folder.is_symlink():
+                    raise ValueError(f"Unexpected spoiler folder: {folder}")
+                if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", folder.name):
+                    raise ValueError(f"Use lowercase hyphenated spoiler folder names: {folder}")
+                group_pages = gallery_images(root, folder.relative_to(root).as_posix())
+                groups.append({"id": folder.name, "title": folder.name.replace("-", " ").title(), "pages": group_pages})
+            if pages or groups or (n == 7 and cat == "imagined-panels"):
+                categories.append({"id": cat, "pages": pages, "groups": groups})
         if categories:
             result.append({"number": n, "categories": categories})
     return {"books": result}

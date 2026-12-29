@@ -85,10 +85,12 @@ const labels={'chapter-drafts':'Chapter Drafts','imagined-panels':'Imagined Pane
 const roman={4:'IV',5:'V',6:'VI',7:'VII'};
 for(const book of data.books){
 const group=document.createElement('details');group.style.cssText='border:1px solid #80564b;border-radius:8px;padding:16px;margin:16px 0;text-align:left';const heading=document.createElement('summary');heading.textContent='Book '+roman[book.number];heading.style.cssText='cursor:pointer;font:1.45rem Georgia,serif;color:#ead7ad';group.append(heading);
-for(const cat of book.categories){
-const section=document.createElement('details');section.style.cssText='margin:16px 0 0 10px';const label=document.createElement('summary');label.textContent=labels[cat.id]+' ('+cat.pages.length+')';label.style.cursor='pointer';section.append(label);
-section.addEventListener('toggle',()=>{if(!section.open||section.dataset.loaded)return;section.dataset.loaded='1';if(!cat.pages.length){const p=document.createElement('p');p.textContent='No panels uploaded yet.';section.append(p);return;}for(const [i,path] of cat.pages.entries()){const figure=document.createElement('figure');figure.style.margin='16px 0';const img=document.createElement('img');img.src=path.split('/').map(encodeURIComponent).join('/');img.alt=labels[cat.id]+' '+(i+1);img.loading='lazy';img.style.cssText='width:100%;height:auto;display:block';figure.append(img);section.append(figure);}});
-group.append(section);}
+function panelSection(title,pages,groups=[]){
+const section=document.createElement('details');section.style.cssText='margin:16px 0 0 10px';const label=document.createElement('summary');const count=pages.length+groups.reduce((sum,g)=>sum+g.pages.length,0);label.textContent=title+' ('+count+')';label.style.cursor='pointer';section.append(label);
+section.addEventListener('toggle',()=>{if(!section.open||section.dataset.loaded)return;section.dataset.loaded='1';if(!pages.length&&!groups.length){const p=document.createElement('p');p.textContent='No panels uploaded yet.';section.append(p);return;}for(const g of groups)section.append(panelSection(g.title,g.pages));for(const [i,path] of pages.entries()){const figure=document.createElement('figure');figure.style.margin='16px 0';const img=document.createElement('img');img.src=path.split('/').map(encodeURIComponent).join('/');img.alt=title+' '+(i+1);img.loading='lazy';img.style.cssText='width:100%;height:auto;display:block';figure.append(img);section.append(figure);}});
+return section;
+}
+for(const cat of book.categories)group.append(panelSection(labels[cat.id],cat.pages,cat.groups||[]));
 archive.append(group);}
 if(!data.books.length)archive.insertAdjacentHTML('beforeend','<p>The room is empty. For now.</p>');
 }catch(e){if(archive.isConnected)archive.innerHTML='<h2>The forbidden archive</h2><p>The archive could not be loaded. Revisit the room to try again.</p>';}

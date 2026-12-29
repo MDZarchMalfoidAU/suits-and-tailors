@@ -129,3 +129,16 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(generate_spoilers(self.root)["books"][0]["categories"][0]["pages"]), 1)
         with self.assertRaisesRegex(ValueError, "numbered"):
             generate(self.root)
+
+    def test_spoiler_named_collections(self):
+        prefix = "spoilers/book-06/imagined-panels/"
+        self.add(prefix + "septumsempra/.gitkeep", b"")
+        self.add(prefix + "Standalone panel.png")
+        self.add("spoilers/book-07/imagined-panels/Original name.webp")
+        cat = generate_spoilers(self.root)["books"][0]["categories"][0]
+        self.assertEqual(cat["groups"], [{"id": "septumsempra", "title": "Septumsempra", "pages": []}])
+        self.assertEqual(cat["pages"], [prefix + "Standalone panel.png"])
+        self.add(prefix + "septumsempra/Panel 10.png")
+        self.add(prefix + "septumsempra/Panel 2.webp")
+        cat = generate_spoilers(self.root)["books"][0]["categories"][0]
+        self.assertEqual(cat["groups"][0]["pages"], [prefix + "septumsempra/Panel 2.webp", prefix + "septumsempra/Panel 10.png"])
