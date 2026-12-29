@@ -3,7 +3,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
-from generate_catalogue import generate
+from generate_catalogue import generate, generate_spoilers
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -103,3 +103,29 @@ class Tests(unittest.TestCase):
         self.assertEqual([Path(p).name for p in next(c for c in data["gallery"] if c["title"] == "Harry Potter")["pages"]], [names[1], names[3], names[0], names[2]])
         basilisk = next(c for c in data["gallery"] if c["title"] == "Basilisk")
         self.assertEqual(Path(basilisk["pages"][0]).name, "Basilisk design final.jpeg")
+
+    def test_original_spoiler_filenames(self):
+        prefix = "spoilers/book-07/imagined-panels/"
+        names = ["Panel 10.png", "Panel 2.JPG", "Dracaena - Year 7.webp", "Panel 2.png"]
+        for name in names:
+            self.add(prefix + name)
+        self.add(prefix + ".gitkeep", b"")
+        self.add(prefix + "notes.txt")
+        self.add("spoilers/book-06/deleted-scenes/Scene final.gif")
+        data = generate_spoilers(self.root)
+        self.assertEqual([b["number"] for b in data["books"]], [6, 7])
+        pages = data["books"][1]["categories"][0]["pages"]
+        self.assertEqual([Path(p).name for p in pages], [names[2], names[1], names[3], names[0]])
+        self.assertEqual(data["books"][0]["categories"][0]["pages"], ["spoilers/book-06/deleted-scenes/Scene final.gif"])
+
+    def test_spoiler_empty_image_rejected(self):
+        self.add("spoilers/book-07/imagined-panels/Empty.png", b"")
+        with self.assertRaisesRegex(ValueError, "Empty image"):
+            generate_spoilers(self.root)
+
+    def test_spoilers_do_not_relax_comic_numbering(self):
+        self.add("spoilers/book-07/imagined-panels/Original name.png")
+        self.add("comics/book-04/09-tempting-fate/Original name.png")
+        self.assertEqual(len(generate_spoilers(self.root)["books"][0]["categories"][0]["pages"]), 1)
+        with self.assertRaisesRegex(ValueError, "numbered"):
+            generate(self.root)

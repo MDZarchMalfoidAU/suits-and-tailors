@@ -142,7 +142,7 @@ def generate_spoilers(root):
             path = book / cat
             if not path.is_dir():
                 continue
-            pages = images(root, path.relative_to(root).as_posix())
+            pages = gallery_images(root, path.relative_to(root).as_posix())
             if pages or (n == 7 and cat == "imagined-panels"):
                 categories.append({"id": cat, "pages": pages})
         if categories:
