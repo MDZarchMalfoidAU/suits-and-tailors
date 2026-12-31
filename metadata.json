@@ -189,7 +189,15 @@
       }
     },
     {
-      "folder": "07-the-lion-and-the-serpent",
+      "folder": "07-between-the-lines",
+      "id": "between-the-lines",
+      "book": 5,
+      "title": "Between the Lines (Work in Progress)",
+      "summary": "",
+      "discussion": {}
+    },
+    {
+      "folder": "08-the-lion-and-the-serpent",
       "id": "the-lion-and-the-serpent",
       "book": 5,
       "title": "The Lion and the Serpent",
