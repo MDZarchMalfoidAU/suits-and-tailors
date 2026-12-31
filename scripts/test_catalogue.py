@@ -148,6 +148,21 @@ class Tests(unittest.TestCase):
         data = generate_spoilers(self.root)
         self.assertEqual(data["books"], [{"number": 5, "categories": [{"id": "imagined-panels", "pages": [], "groups": []}]}])
 
+    def test_spoiler_script_chronology(self):
+        prefix = "spoilers/book-07/chapter-drafts/"
+        ordered = ["The Opportune Moment.txt", "After the Manor Rescue.txt", "Lost Voices.txt"]
+        for name in reversed(ordered):
+            self.add(prefix + name)
+        self.add(prefix + "A future draft.txt")
+        self.add(prefix + ".script-order.json", json.dumps(ordered).encode("utf-8"))
+        self.add("spoilers/book-06/chapter-drafts/Z.txt")
+        self.add("spoilers/book-06/chapter-drafts/A.txt")
+        books = generate_spoilers(self.root)["books"]
+        self.assertEqual([s["title"] for s in books[0]["categories"][0]["scripts"]], ["A", "Z"])
+        scripts = books[1]["categories"][0]["scripts"]
+        self.assertEqual([Path(s["path"]).name for s in scripts], ordered + ["A future draft.txt"])
+        self.assertEqual([s["title"] for s in scripts], [Path(n).stem for n in ordered + ["A future draft.txt"]])
+
     def test_spoiler_scripts_discovered_separately(self):
         prefix = "spoilers/book-05/imagined-panels/under-the-mistletoe/"
         self.add(prefix + "Under the mistletoe.txt", "HARRY: Merry Christmas.\n".encode("utf-8"))
