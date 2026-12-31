@@ -136,7 +136,12 @@ def generate(root):
 SPOILER_CATEGORIES = ("chapter-drafts", "imagined-panels", "what-ifs", "character-concepts", "deleted-scenes", "omakes")
 def spoiler_scripts(root, path):
     result = []
-    for p in sorted(visible(path), key=lambda p: (p.name.casefold(), p.name)):
+    order_file = path / ".script-order.json"
+    order = json.loads(order_file.read_text(encoding="utf-8")) if order_file.is_file() else []
+    if not isinstance(order, list) or any(not isinstance(name, str) for name in order) or len(set(order)) != len(order):
+        raise ValueError(f"Expected a list of distinct script filenames: {order_file}")
+    rank = {name: i for i, name in enumerate(order)}
+    for p in sorted(visible(path), key=lambda p: (rank.get(p.name, len(rank)), p.name.casefold(), p.name)):
         if p.suffix.lower() != ".txt" or not p.is_file():
             continue
         if p.is_symlink() or "\\" in p.name or any(ord(ch) < 32 or ord(ch) == 127 for ch in p.name):
