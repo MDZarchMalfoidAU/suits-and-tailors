@@ -75,20 +75,36 @@ function spoilerEntrance(){
 main.innerHTML=`<section class="wrap section prose" style="text-align:center;max-width:760px"><div style="padding:clamp(24px,6vw,60px);border:1px solid #80564b;border-radius:12px;background:radial-gradient(ellipse at top,#30201d,#161513 65%);color:#ead7ad"><span class="eyebrow" style="color:#c99b85">Forbidden archive</span><h1 class="page-title" style="color:#ead7ad">The Room of Spoilers</h1><p style="font:italic 1.25rem Georgia,serif;color:#e0a89a">Abandon all hope, ye who enter here.</p><div id="spoiler-warning"><p>This archive contains unpublished drafts, imagined panels and experimental ideas. These are not necessarily final or canon to the series. Scenes may be revised, rearranged or abandoned before publication. Genuine spoilers may still lurk among them.</p><p><strong>What has been seen cannot be unseen.</strong></p><div class="actions" style="justify-content:center;flex-wrap:wrap"><button type="button" class="btn" id="spoiler-accept" style="white-space:normal;max-width:100%;line-height:1.5;text-align:center">I solemnly swear to accept all spoilers and maintain secrecy.<br>Divulging secrets may jinx my face.</button><a class="btn secondary" href="#home">Turn back while you still can</a></div></div></div></section>`;
 document.getElementById('spoiler-accept').addEventListener('click',()=>{spoilerAccepted=true;location.hash='room-of-spoilers';},{once:true});
 }
-async function spoilerRoom(){
+async function spoilerRoom(bookNumber=null){
 if(!spoilerAccepted){location.replace('#door-394');return;}
-main.innerHTML=`<section class="wrap section" style="max-width:1320px"><div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap"><div><span class="eyebrow" style="color:#c99b85">Forbidden archive</span><h1 class="page-title" tabindex="-1">The Room of Spoilers</h1><p style="font:italic 1.25rem Georgia,serif;color:#e0a89a">Abandon all hope, ye who enter here.</p></div><a class="btn secondary" href="#home">Leave the room</a></div><p>Unpublished drafts, imagined panels and experimental ideas. Not necessarily final or canon to the series.</p><div id="spoiler-archive" style="color:#ead7ad"><h2>The forbidden archive</h2><p role="status">Opening the archive…</p></div></section>`;
+const roman={4:'IV',5:'V',6:'VI',7:'VII'};
+const isBook=bookNumber!==null;
+if(isBook&&!Object.hasOwn(roman,bookNumber)){location.replace('#room-of-spoilers');return;}
+const roomTitle=isBook?'Book '+roman[bookNumber]+' Spoilers':'The Room of Spoilers';
+if(isBook)document.title=roomTitle+' | Suits & Tailors';
+main.innerHTML=`<section class="wrap section" style="max-width:1320px"><div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap"><div><span class="eyebrow" style="color:#c99b85">Forbidden archive</span><h1 class="page-title" tabindex="-1">${roomTitle}</h1><p style="font:italic 1.25rem Georgia,serif;color:#e0a89a">Abandon all hope, ye who enter here.</p></div><a class="btn secondary" href="${isBook?'#room-of-spoilers':'#home'}">${isBook?'Back to Room of Spoilers':'Leave the room'}</a></div><p>Unpublished drafts, imagined panels and experimental ideas. Not necessarily final or canon to the series.</p><div id="spoiler-archive" style="color:#ead7ad"><h2>The forbidden archive</h2><p role="status">Opening the archive…</p></div></section>`;
 const archive=document.getElementById('spoiler-archive');main.querySelector('h1').focus({preventScroll:true});
 try{
 const response=await fetch('spoilers/catalogue.json',{cache:'no-cache'});
 if(!response.ok)throw new Error('Archive unavailable');
 const data=await response.json();
 if(!archive.isConnected)return;
-archive.innerHTML='<h2>The forbidden archive</h2><p>Drafts and imagined material. Not necessarily final.</p>';
+if(!isBook){
+archive.innerHTML='<h2>Choose a book</h2><p>Each book has its own forbidden archive.</p>';
+const grid=document.createElement('div');grid.className='books';grid.style.gridTemplateColumns='repeat(auto-fit,minmax(min(100%,190px),1fr))';
+for(const item of data.books){
+const link=document.createElement('a');link.className='book';link.href='#spoiler-book?book='+encodeURIComponent(item.number);link.style.background='linear-gradient(150deg,#30201d,#161513)';link.style.borderColor='#80564b';
+const name=document.createElement('span');name.className='roman';name.textContent='Book '+roman[item.number];name.style.fontSize='clamp(1.4rem,3vw,2rem)';link.append(name);
+const label=document.createElement('span');label.className='subtitle';label.textContent='Open spoiler archive';link.append(label);grid.append(link);}
+archive.append(grid);
+if(!data.books.length)archive.insertAdjacentHTML('beforeend','<p>The room is empty. For now.</p>');
+return;
+}
+const selected=data.books.find(item=>String(item.number)===String(bookNumber));
+if(!selected){archive.innerHTML='<p>No spoiler archive has been created for this book yet.</p>';return;}
+archive.innerHTML='<h2>Drafts and imagined material</h2><p>Not necessarily final.</p>';
 const labels={'chapter-drafts':'Chapter Drafts','imagined-panels':'Imagined Panels','what-ifs':'What Ifs','character-concepts':'Character Concepts','deleted-scenes':'Deleted Scenes','omakes':'Omakes'};
-const roman={4:'IV',5:'V',6:'VI',7:'VII'};
-for(const book of data.books){
-const group=document.createElement('details');group.style.cssText='border:1px solid #80564b;border-radius:8px;padding:16px;margin:16px 0;text-align:left';const heading=document.createElement('summary');heading.textContent='Book '+roman[book.number];heading.style.cssText='cursor:pointer;font:1.45rem Georgia,serif;color:#ead7ad';group.append(heading);
+const group=document.createElement('div');group.style.cssText='text-align:left';
 function scriptSection(script){
 const details=document.createElement('details');details.style.cssText='margin:16px 0;border:1px solid #80564b;border-radius:8px;padding:12px';const summary=document.createElement('summary');summary.textContent='Read script: '+script.title;summary.style.cursor='pointer';details.append(summary);
 details.addEventListener('toggle',async()=>{if(!details.open||details.dataset.loaded)return;details.dataset.loaded='1';const body=document.createElement('div');body.setAttribute('role','status');body.textContent='Opening script…';details.append(body);try{const response=await fetch(script.path.split('/').map(encodeURIComponent).join('/'),{cache:'no-cache'});if(!response.ok)throw new Error('Script unavailable');const content=await response.text();body.removeAttribute('role');body.className='spoiler-script-text';body.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;font:1rem/1.65 Georgia,serif;margin-top:16px;color:inherit';body.textContent=content;}catch(e){body.textContent='The script could not be loaded. Close and reopen to retry.';delete details.dataset.loaded;details.addEventListener('toggle',()=>{if(!details.open)body.remove();},{once:true});}});
@@ -99,11 +115,10 @@ const section=document.createElement('details');section.style.cssText='margin:16
 section.addEventListener('toggle',()=>{if(!section.open||section.dataset.loaded)return;section.dataset.loaded='1';if(!pages.length&&!groups.length&&!scripts.length){const p=document.createElement('p');p.textContent='No panels uploaded yet.';section.append(p);return;}for(const g of groups)section.append(panelSection(g.title,g.pages,[],g.scripts||[]));for(const script of scripts)section.append(scriptSection(script));for(const [i,path] of pages.entries()){const figure=document.createElement('figure');figure.style.margin='16px 0';const img=document.createElement('img');img.src=path.split('/').map(encodeURIComponent).join('/');img.alt=title+' '+(i+1);img.loading='lazy';img.style.cssText='width:100%;height:auto;display:block';figure.append(img);section.append(figure);}});
 return section;
 }
-for(const cat of book.categories)group.append(panelSection(labels[cat.id],cat.pages,cat.groups||[],cat.scripts||[]));
-archive.append(group);}
-if(!data.books.length)archive.insertAdjacentHTML('beforeend','<p>The room is empty. For now.</p>');
+for(const cat of selected.categories)group.append(panelSection(labels[cat.id]||cat.id,cat.pages,cat.groups||[],cat.scripts||[]));
+archive.append(group);
 }catch(e){if(archive.isConnected)archive.innerHTML='<h2>The forbidden archive</h2><p>The archive could not be loaded. Revisit the room to try again.</p>';}
-if(archive.isConnected)archive.insertAdjacentHTML('beforeend','<a class="btn secondary" href="#home">Return to the chronicles’ entrance</a>');
+if(archive.isConnected&&isBook)archive.insertAdjacentHTML('beforeend','<div class="actions" style="margin-top:24px"><a class="btn secondary" href="#room-of-spoilers">Back to Room of Spoilers</a><a class="btn secondary" href="#home">Leave the room</a></div>');
 }
 let sealTaps=0,sealStart=0;
 document.getElementById('footer-seal').addEventListener('click',()=>{
@@ -113,7 +128,7 @@ if(!sealTaps||now-sealStart>2000){sealTaps=1;sealStart=now;}else sealTaps++;
 if(sealTaps===3){sealTaps=0;location.hash='door-394';}
 });
 window.addEventListener('hashchange',()=>{sealTaps=0;});
-function render(){cleanup();cleanup=()=>{};const {path,q}=route();if(path!=='room-of-spoilers')spoilerAccepted=false;document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===(path==='reader'?'chronicles':path==='gallery-reader'?'characters':path==='ai-usage'?'about':path))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});document.title=`${path==='home'?'Suits & Tailors | HP Malfoid AU':(path==='door-394'||path==='room-of-spoilers')?'The Room of Spoilers | Suits & Tailors':path==='ai-usage'?'AI Usage & Creative Process | Suits & Tailors':`${path==='reader'?(chapters.find(c=>c.id===q.get('id'))?.title||'Reader'):path==='gallery-reader'?(gallery.find(c=>c.id===q.get('id'))?.title||'Gallery'):path.charAt(0).toUpperCase()+path.slice(1)} | Suits & Tailors`}`;window.scrollTo({top:0,behavior:'instant'});switch(path){case'door-394':spoilerEntrance();break;case'room-of-spoilers':spoilerRoom();break;case'chronicles':chronicles(q);break;case'characters':characters(q);break;case'about':about();break;case'ai-usage':aiUsage();break;case'reader':reader(q);break;case'gallery-reader':reader(q,true);break;default:home()}}window.addEventListener('hashchange',render);render();})();
+function render(){cleanup();cleanup=()=>{};const {path,q}=route();if(path!=='room-of-spoilers'&&path!=='spoiler-book')spoilerAccepted=false;document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===(path==='reader'?'chronicles':path==='gallery-reader'?'characters':path==='ai-usage'?'about':path))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});document.title=`${path==='home'?'Suits & Tailors | HP Malfoid AU':(path==='door-394'||path==='room-of-spoilers'||path==='spoiler-book')?'The Room of Spoilers | Suits & Tailors':path==='ai-usage'?'AI Usage & Creative Process | Suits & Tailors':`${path==='reader'?(chapters.find(c=>c.id===q.get('id'))?.title||'Reader'):path==='gallery-reader'?(gallery.find(c=>c.id===q.get('id'))?.title||'Gallery'):path.charAt(0).toUpperCase()+path.slice(1)} | Suits & Tailors`}`;window.scrollTo({top:0,behavior:'instant'});switch(path){case'door-394':spoilerEntrance();break;case'room-of-spoilers':spoilerRoom();break;case'spoiler-book':spoilerRoom(q.get('book')||'');break;case'chronicles':chronicles(q);break;case'characters':characters(q);break;case'about':about();break;case'ai-usage':aiUsage();break;case'reader':reader(q);break;case'gallery-reader':reader(q,true);break;default:home()}}window.addEventListener('hashchange',render);render();})();
 
 </script>
 </body></html>
