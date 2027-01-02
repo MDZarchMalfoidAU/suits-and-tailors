@@ -194,7 +194,10 @@
       "book": 5,
       "title": "Between the Lines",
       "summary": "",
-      "discussion": {}
+      "discussion": {
+        "community": "https://www.reddit.com/r/mAIfoid/comments/1yzcp3q/suits_tailors_book_5_between_the_lines/",
+        "original": "https://www.reddit.com/r/HarryPotterAIArt/comments/1yzl7o3/suits_tailors_book_5_between_the_lines/"
+      }
     },
     {
       "folder": "08-the-lion-and-the-serpent",
